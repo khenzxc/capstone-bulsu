@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BulSU eScholar — ALAB Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" type="image/webp" href="./bulsu-logo.webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -466,7 +467,18 @@
               <div className="p-4 border-b border-white/10 flex items-center justify-between gap-2">
                 <div>
                   <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-full bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-300 font-extrabold text-xs">BSU</div>
+                    <img
+                      src="./bulsu-logo.webp"
+                      alt="BulSU Logo"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                        if (e.currentTarget.nextElementSibling) {
+                          e.currentTarget.nextElementSibling.style.display = 'flex';
+                        }
+                      }}
+                      className="w-10 h-10 rounded-full object-cover border border-amber-400/50 shrink-0"
+                    />
+                    <div className="hidden w-10 h-10 rounded-full bg-amber-500/20 border border-amber-400/50 items-center justify-center text-amber-300 font-extrabold text-xs shrink-0">BSU</div>
                     <div>
                       <div className="text-sm font-extrabold text-white leading-tight">BulSU eScholar</div>
                       <div className="text-xs font-bold text-rose-400 leading-tight">Scholarship Portal</div>
