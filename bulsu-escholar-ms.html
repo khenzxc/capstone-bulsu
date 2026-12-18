@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BulSU eScholar — ALAB Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --alab-sidebar: #0B0F17;
+      --alab-surface: #F6F7F9;
+      --bulsu-crimson: #9A031E;
+      --bulsu-crimson-dark: #6E0215;
+      --bulsu-gold: #F59E0B;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--alab-surface);
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+    .alab-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 1rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .gwa-gear-card {
+      background: linear-gradient(135deg, #A3081C 0%, #7B0312 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div id="root"></div>
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel">
+    const { useState, useMemo, useEffect } = React;
+
+    const TERMS = ['2nd Semester • A.Y. 2026-2027', '1st Semester • A.Y. 2026-2027'];
+
+    const DOC_DEFS = [
+      { key: 'cor', label: 'COR', full: 'Certificate of Registration', needsValidation: false },
+      { key: 'cog', label: 'COG', full: 'Certificate of Grades', needsValidation: false },
+      { key: 'goodMoral', label: 'Good Moral', full: 'Certificate of Good Moral', needsValidation: false },
+      { key: 'indigency', label: 'Indigency / ITR', full: 'Indigency / Income Tax Return', needsValidation: true }
+    ];
+
+    const SCHOLARSHIPS = [
+      { id: 'PL', code: 'BOR-78-PL', title: "President's Lister Grant", grant: 1000, minGwa: 1.20, maxGrade: 2.00, conflictGroup: 'ACADEMIC', needsIndigency: false, deadline: 'Dec 28, 2026' },
+      { id: 'DL', code: 'BOR-78-DL', title: "Dean's Lister Grant", grant: 500, minGwa: 1.75, maxGrade: 2.00, conflictGroup: 'ACADEMIC', needsIndigency: false, deadline: 'Dec 28, 2026' },
+      { id: 'TDP', code: 'CHED-TDP', title: 'CHED Tulong Dunong Program', grant: 7500, minGwa: 3.00, maxGrade: 3.00, conflictGroup: 'STIPEND', needsIndigency: true, deadline: 'Jan 10, 2027' },
+      { id: 'FOUND', code: 'BULSU-FOUND', title: 'BulSU Alumni Grant', grant: 5000, minGwa: 2.00, maxGrade: 2.50, conflictGroup: 'STIPEND', needsIndigency: true, deadline: 'Jan 15, 2027' }
+    ];
+
+    const INITIAL_STUDENTS = [
+      {
+        id: 'STU-1',
+        studentNumber: '2024104425',
+        name: 'Khen Vonoe D. Gabriel',
+        email: '2024104425@ms.bulsu.edu.ph',
+        college: 'CICT',
+        collegeName: 'College of Information and Communications Technology',
+        program: 'Bachelor of Science in Information Systems',
+        programCode: 'BSIS',
+        section: 'BSIS 3A-G2',
+        activeGrant: null,
+        grades: [
+          { code: 'IT 301', units: 3, grade: 1.15 },
+          { code: 'IS 302', units: 3, grade: 1.20 },
+          { code: 'IS 303', units: 3, grade: 1.10 }
+        ]
+      },
+      {
+        id: 'STU-2',
+        studentNumber: '2023108812',
+        name: 'Angela Mae R. Santos',
+        email: 'angela.santos@ms.bulsu.edu.ph',
+        college: 'CICT',
+        collegeName: 'College of Information and Communications Technology',
+        program: 'Bachelor of Science in Information Technology',
+        programCode: 'BSIT',
+        section: 'BSIT 3B-G1',
+        activeGrant: null,
+        grades: [
+          { code: 'IT 201', units: 3, grade: 1.50 },
+          { code: 'IT 202', units: 3, grade: 1.45 },
+          { code: 'GE 109', units: 3, grade: 1.60 }
+        ]
+      },
+      {
+        id: 'STU-3',
+        studentNumber: '2022104490',
+        name: 'Kristine Joy M. Bautista',
+        email: 'kristine.bautista@ms.bulsu.edu.ph',
+        college: 'COE',
+        collegeName: 'College of Engineering',
+        program: 'Bachelor of Science in Civil Engineering',
+        programCode: 'BSCE',
+        section: 'BSCE 4A-G1',
+        activeGrant: 'CHED TES Active',
+        grades: [
+          { code: 'CE 401', units: 4, grade: 1.25 },
+          { code: 'CE 402', units: 4, grade: 1.30 }
+        ]
+      }
+    ];
+
+    const INITIAL_APPS = [
+      {
+        id: 'APP-2026-001',
+        studentId: 'STU-1',
+        scholarshipId: 'PL',
+        term: TERMS[0],
+        submittedDate: 'Nov 14, 2026',
+        verifiedDate: 'Nov 15, 2026',
+        approvedDate: 'Nov 16, 2026',
+        claimedDate: null,
+        status: 'Ready for Claiming',
+        qr: 'BSU-QR-APP-2026-001',
+        docs: { cor: true, cog: true, goodMoral: true, indigency: false },
+        docMeta: {
+          cor: { name: 'COR_2024104425.pdf', hash: '9f86d081', deanChecked: true, flaggedReason: '' },
+          cog: { name: 'COG_2024104425.pdf', hash: '4b227777', deanChecked: true, flaggedReason: '' },
+          goodMoral: { name: 'GoodMoral_2024104425.pdf', hash: 'e3b0c442', deanChecked: true, flaggedReason: '' }
+        }
+      }
+    ];
+
+    const LOCKED_STATUSES = new Set(["Dean's Verified", 'OSFAS Approved', 'Ready for Claiming', 'Claimed']);
+
+    function computeGwa(grades) {
+      const valid = (grades || []).filter(g => g.units > 0 && g.grade > 0);
+      const units = valid.reduce((s, g) => s + g.units, 0);
+      const weighted = valid.reduce((s, g) => s + g.units * g.grade, 0);
+      const lowest = valid.reduce((m, g) => Math.max(m, g.grade), 0);
+      return { gwa: units ? Number((weighted / units).toFixed(2)) : 0, units, lowest };
+    }
+
+    async function computeSha256Short(file) {
+      try {
+        const buf = await file.arrayBuffer();
+        const digest = await crypto.subtle.digest('SHA-256', buf);
+        return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 8);
+      } catch {
+        return Math.random().toString(16).slice(2, 10);
+      }
+    }
+
+    function GearWatermark() {
+      return (
+        <svg viewBox="0 0 120 120" className="w-28 h-28 text-amber-300/20 pointer-events-none select-none" fill="currentColor" aria-hidden="true">
+          <path d="M60 22a38 38 0 1 0 0 76 38 38 0 0 0 0-76zm0 16a22 22 0 1 1 0 44 22 22 0 0 1 0-44z" opacity="0.55" />
+          <path d="M54 4h12v14H54zm0 98h12v14H54zM4 54h14v12H4zm98 0h14v12H102zM18.6 10.1l8.5 8.5-8.5 8.5-8.5-8.5zm74.3 74.3 8.5 8.5-8.5 8.5-8.5-8.5zm8.5-74.3-8.5 8.5 8.5 8.5 8.5-8.5zM18.6 92.9l-8.5 8.5 8.5 8.5 8.5-8.5z" />
+        </svg>
+      );
+    }
+
+    function ApplicationTracker({ app }) {
+      const steps = [
+        { label: 'Submitted', date: app.submittedDate, done: true },
+        { label: "Dean's Verified", date: app.verifiedDate || 'Pending', done: ["Dean's Verified", 'OSFAS Approved', 'Ready for Claiming', 'Claimed'].includes(app.status) },
+        { label: 'Approved / Claimed', date: app.claimedDate || app.approvedDate || 'Pending', done: ['OSFAS Approved', 'Ready for Claiming', 'Claimed'].includes(app.status) }
+      ];
+      return (
+        <div className="pt-2">
+          <div className="flex items-center">
+            {steps.map((s, i) => (
+              <React.Fragment key={s.label}>
+                <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${s.done ? 'bg-[#9A031E] text-white ring-4 ring-rose-100' : 'bg-slate-200 text-slate-500'}`}>
+                  {s.done ? '✓' : i + 1}
+                </div>
+                {i < steps.length - 1 && (
+                  <div className={`h-0.5 flex-1 ${steps[i + 1].done ? 'bg-[#9A031E]' : 'bg-slate-200'}`} />
+                )}
+              </React.Fragment>
+            ))}
+          </div>
+          <div className="grid grid-cols-3 gap-2 mt-1.5">
+            {steps.map(s => (
+              <div key={s.label}>
+                <div className="text-[11px] font-bold text-slate-900 leading-tight">{s.label}</div>
+                <div className="text-[10px] text-slate-500">{s.date}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function QrMatrix({ value }) {
+      const size = 19;
+      const cells = useMemo(() => {
+        let h = 2166136261;
+        for (let i = 0; i < value.length; i++) h = Math.imul(h ^ value.charCodeAt(i), 16777619);
+        const out = [];
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            const finder = (r < 5 && c < 5) || (r < 5 && c >= size - 5) || (r >= size - 5 && c < 5);
+            h = Math.imul(h ^ (r * 31 + c), 16777619);
+            out.push(finder ? !((r === 1 || r === 3 || r === size - 2 || r === size - 4) && (c === 1 || c === 3 || c === size - 2 || c === size - 4)) : ((h >>> 24) & 1) === 1);
+          }
+        }
+        return out;
+      }, [value]);
+
+      return (
+        <div className="p-3 bg-white border-2 border-slate-900 rounded-xl inline-block">
+          <div className="grid gap-[1px]" style={{ gridTemplateColumns: `repeat(${size}, 8px)` }}>
+            {cells.map((on, i) => <div key={i} className={`w-2 h-2 ${on ? 'bg-slate-900' : 'bg-white'}`} />)}
+          </div>
+        </div>
+      );
+    }
+
+    class ErrorBoundary extends React.Component {
+      constructor(props) { super(props); this.state = { error: null }; }
+      static getDerivedStateFromError(error) { return { error }; }
+      render() {
+        if (this.state.error) {
+          return (
+            <div className="min-h-screen flex items-center justify-center p-6 bg-slate-100">
+              <div className="max-w-md w-full bg-white border border-rose-200 rounded-2xl p-5 space-y-2 shadow">
+                <div className="text-sm font-extrabold text-rose-800">Render Error</div>
+                <div className="text-xs font-mono-code text-slate-700 break-words">{String(this.state.error)}</div>
+              </div>
+            </div>
+          );
+        }
+        return this.props.children;
+      }
+    }
+
+    function App() {
+      const [role, setRole] = useState('student');
+      const [studentTab, setStudentTab] = useState('home');
+      const [activeTerm, setActiveTerm] = useState(TERMS[0]);
+      const [scholarships, setScholarships] = useState(SCHOLARSHIPS);
+      const [students] = useState(INITIAL_STUDENTS);
+      const [studentId, setStudentId] = useState(INITIAL_STUDENTS[0].id);
+      const [apps, setApps] = useState(INITIAL_APPS);
+      const [selectedAppId, setSelectedAppId] = useState(INITIAL_APPS[0].id);
+      const [search, setSearch] = useState('');
+      const [toast, setToast] = useState(null);
+      const [qrApp, setQrApp] = useState(null);
+      const [previewDoc, setPreviewDoc] = useState(null);
+      const [qrInput, setQrInput] = useState('');
+      const [scanMsg, setScanMsg] = useState(null);
+      const [newSch, setNewSch] = useState({
+        code: '',
+        title: '',
+        grant: '5000',
+        minGwa: '2.00',
+        maxGrade: '2.50',
+        conflictGroup: 'STIPEND',
+        needsIndigency: true,
+        deadline: 'Jan 30, 2027'
+      });
+
+      const pushToast = (msg, type = 'info') => setToast({ msg, type });
+
+      useEffect(() => {
+        if (!toast) return;
+        const t = setTimeout(() => setToast(null), 3500);
+        return () => clearTimeout(t);
+      }, [toast]);
+
+      const student = students.find(s => s.id === studentId) || students[0];
+      const { gwa, lowest } = computeGwa(student.grades);
+      const myApps = apps.filter(a => a.studentId === student.id);
+      const activeApp = myApps.find(a => a.id === selectedAppId) || myApps[0] || null;
+      const activeAppLocked = activeApp ? LOCKED_STATUSES.has(activeApp.status) : false;
+
+      const checkEligible = (sch) => {
+        if (student.activeGrant && sch.conflictGroup === 'STIPEND') return { ok: false, reason: `Conflict: ${student.activeGrant}` };
+        if (gwa > sch.minGwa) return { ok: false, reason: `GWA ${gwa.toFixed(2)} > ${sch.minGwa.toFixed(2)}` };
+        if (lowest > sch.maxGrade) return { ok: false, reason: `Grade ${lowest.toFixed(2)} > ${sch.maxGrade.toFixed(2)}` };
+        return { ok: true, reason: 'Eligible' };
+      };
+
+      const startApp = (sch) => {
+        const existing = apps.find(a => a.studentId === student.id && a.scholarshipId === sch.id);
+        if (existing) {
+          setSelectedAppId(existing.id);
+          setStudentTab('uploads');
+          pushToast(`Opened ${existing.id} for ${sch.title}.`, 'info');
+          return;
+        }
+        const id = `APP-2026-${String(apps.length + 1).padStart(3, '0')}`;
+        const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        const created = {
+          id,
+          studentId: student.id,
+          scholarshipId: sch.id,
+          term: activeTerm,
+          submittedDate: today,
+          verifiedDate: null,
+          approvedDate: null,
+          claimedDate: null,
+          status: 'Submitted',
+          qr: `BSU-QR-${id}`,
+          docs: { cor: false, cog: false, goodMoral: false, indigency: false },
+          docMeta: {}
+        };
+        setApps(prev => [created, ...prev]);
+        setSelectedAppId(id);
+        setStudentTab('uploads');
+        pushToast(`Created ${id}. Upload requirements inside this application.`, 'success');
+      };
+
+      const publishScholarship = (e) => {
+        e.preventDefault();
+        const title = newSch.title.trim();
+        const code = (newSch.code.trim() || `SCH-${scholarships.length + 1}`).toUpperCase();
+        const grant = Math.max(0, Number(newSch.grant) || 0);
+        const minGwa = Number(newSch.minGwa) || 3.0;
+        const maxGrade = Number(newSch.maxGrade) || 3.0;
+        if (!title) {
+          pushToast('Enter a scholarship title first.', 'error');
+          return;
+        }
+        const created = {
+          id: `${code}-${Date.now().toString().slice(-3)}`,
+          code,
+          title,
+          grant,
+          minGwa,
+          maxGrade,
+          conflictGroup: newSch.conflictGroup,
+          needsIndigency: Boolean(newSch.needsIndigency),
+          deadline: newSch.deadline.trim() || 'TBD'
+        };
+        setScholarships(prev => [created, ...prev]);
+        setNewSch({ code: '', title: '', grant: '5000', minGwa: '2.00', maxGrade: '2.50', conflictGroup: 'STIPEND', needsIndigency: true, deadline: 'Jan 30, 2027' });
+        pushToast(`Published "${created.title}" to Student feed.`, 'success');
+      };
+
+      const toggleDeanCheck = (appId, docKey, checked) => {
+        setApps(prev => prev.map(a => a.id !== appId ? a : ({
+          ...a,
+          docMeta: {
+            ...(a.docMeta || {}),
+            [docKey]: { ...(a.docMeta?.[docKey] || {}), deanChecked: checked, flaggedReason: checked ? '' : (a.docMeta?.[docKey]?.flaggedReason || '') }
+          }
+        })));
+      };
+
+      const flagDoc = (appId, docKey) => {
+        setApps(prev => prev.map(a => a.id !== appId ? a : ({
+          ...a,
+          status: 'Returned for Revision',
+          docMeta: {
+            ...(a.docMeta || {}),
+            [docKey]: { ...(a.docMeta?.[docKey] || {}), deanChecked: false, flaggedReason: 'Re-upload clear copy' }
+          }
+        })));
+        pushToast(`${appId} returned for ${docKey.toUpperCase()} revision.`, 'error');
+      };
+
+      const handleUpload = async (appId, docKey, file) => {
+        if (!file) return;
+        const hash = await computeSha256Short(file);
+        const url = URL.createObjectURL(file);
+        setApps(prev => prev.map(a => {
+          if (a.id !== appId) return a;
+          const nextStatus = a.status === 'Returned for Revision' ? 'Submitted' : a.status;
+          return {
+            ...a,
+            status: nextStatus,
+            docs: { ...(a.docs || {}), [docKey]: true },
+            docMeta: {
+              ...(a.docMeta || {}),
+              [docKey]: {
+                name: file.name,
+                type: file.type || '',
+                url,
+                hash,
+                deanChecked: false,
+                flaggedReason: ''
+              }
+            }
+          };
+        }));
+        pushToast(`Uploaded ${file.name} (${hash}) to ${appId}.`, 'success');
+      };
+
+      const endorseApp = (app) => {
+        const uploaded = Object.keys(app.docs || {}).filter(k => app.docs[k]);
+        const ok = uploaded.length > 0 && uploaded.every(k => app.docMeta?.[k]?.deanChecked);
+        if (!ok) {
+          pushToast('Check all uploaded files before endorsing.', 'error');
+          return;
+        }
+        const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        setApps(prev => prev.map(a => a.id === app.id ? { ...a, status: "Dean's Verified", verifiedDate: today } : a));
+        pushToast(`${app.id} endorsed to OSFAS.`, 'success');
+      };
+
+      const approveApp = (id) => {
+        const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        setApps(prev => prev.map(a => a.id === id ? { ...a, status: 'OSFAS Approved', approvedDate: today } : a));
+        pushToast(`${id} approved by OSFAS.`, 'success');
+      };
+
+      const activateQr = (id) => {
+        setApps(prev => prev.map(a => a.id === id ? { ...a, status: 'Ready for Claiming' } : a));
+        pushToast(`QR Claim Pass activated for ${id}.`, 'success');
+      };
+
+      const verifyQr = (raw) => {
+        const q = (raw || '').trim().toLowerCase();
+        const match = apps.find(a => a.qr.toLowerCase() === q || a.id.toLowerCase() === q);
+        if (!match) {
+          setScanMsg({ ok: false, text: `No pass found for "${raw}".` });
+          pushToast('QR verification failed.', 'error');
+          return;
+        }
+        if (match.status !== 'Ready for Claiming' && match.status !== 'Claimed') {
+          setScanMsg({ ok: false, text: `${match.id} is ${match.status} (not Ready for Claiming).` });
+          pushToast(`${match.id} is not ready for claiming.`, 'error');
+          return;
+        }
+        const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        setApps(prev => prev.map(a => a.id === match.id ? { ...a, status: 'Claimed', claimedDate: today } : a));
+        setScanMsg({ ok: true, text: `Verified & claimed ${match.id} (${match.qr}).` });
+        pushToast(`${match.id} marked as Claimed.`, 'success');
+      };
+
+      const filteredScholarships = scholarships.filter(s =>
+        !search.trim() || s.title.toLowerCase().includes(search.toLowerCase()) || s.code.toLowerCase().includes(search.toLowerCase())
+      );
+
+      return (
+        <div className="min-h-screen flex flex-col lg:flex-row">
+          {/* ALAB Dark Sidebar */}
+          <aside className="no-print lg:w-64 lg:h-screen lg:sticky lg:top-0 shrink-0 bg-[#0B0F17] text-slate-200 flex flex-col justify-between overflow-hidden">
+            <div className="overflow-y-auto flex-1 min-h-0">
+              <div className="p-4 border-b border-white/10">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-full bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-300 font-extrabold text-xs">BSU</div>
+                  <div>
+                    <div className="text-sm font-extrabold text-white leading-tight">BulSU eScholar</div>
+                    <div className="text-xs font-bold text-rose-400 leading-tight">Scholarship Portal</div>
+                  </div>
+                </div>
+                <div className="mt-2 text-[9px] uppercase tracking-wider text-slate-400">
+                  DESIGNED &amp; POWERED BY <span className="text-rose-400 font-bold">ICTO</span>
+                </div>
+              </div>
+
+              <div className="p-3 space-y-1">
+                <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-400">Portal Roles</div>
+                {[
+                  { id: 'student', label: 'Home (Student)' },
+                  { id: 'dean', label: "Dean's Office" },
+                  { id: 'osfas', label: 'OSFAS Evaluator' },
+                  { id: 'accounting', label: 'Accounting & QR' }
+                ].map(item => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setRole(item.id)}
+                    className={`w-full text-left px-3 py-2.5 rounded-lg text-xs font-semibold transition ${role === item.id ? 'bg-white/15 text-white' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+
+                {role === 'student' && (
+                  <>
+                    <div className="pt-3 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">eScholar</div>
+                    <button type="button" onClick={() => setStudentTab('home')} className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold ${studentTab === 'home' ? 'bg-[#9A031E] text-white' : 'text-slate-400 hover:bg-white/5'}`}>
+                      Applications &amp; Eligibility
+                    </button>
+                    <button type="button" onClick={() => setStudentTab('uploads')} className={`w-full text-left px-3 py-2 rounded-lg text-xs font-semibold ${studentTab === 'uploads' ? 'bg-[#9A031E] text-white' : 'text-slate-400 hover:bg-white/5'}`}>
+                      Per-App Uploads
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+
+            <div className="p-3 border-t border-white/10 bg-[#0B0F17] shrink-0">
+              <div className="flex items-center gap-2.5 p-2 rounded-xl bg-white/5">
+                <div className="w-8 h-8 rounded-full bg-slate-700 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                  {student.name.split(' ').map(p => p[0]).slice(0, 2).join('')}
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-white truncate">{student.name}</div>
+                  <div className="text-[10px] text-slate-400 truncate">{student.email}</div>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          {/* Main Workspace */}
+          <div className="flex-1 min-w-0 flex flex-col">
+            <header className="no-print sticky top-0 z-20 bg-white border-b border-slate-200 px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+              <div className="text-xs sm:text-sm text-slate-600 truncate">
+                <span className="font-semibold text-slate-900">ALAB SMS</span> &rsaquo; <span className="capitalize">{role}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  placeholder="Search grants..."
+                  className="hidden sm:block w-44 px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-slate-50"
+                />
+                <select value={studentId} onChange={e => setStudentId(e.target.value)} className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold bg-white">
+                  {students.map(s => <option key={s.id} value={s.id}>{s.studentNumber} • {s.name}</option>)}
+                </select>
+              </div>
+            </header>
+
+            <main className="p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-5">
+              {role === 'student' && (
+                <>
+                  <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+                    <div>
+                      <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+                        Magandang hapon, {student.name.split(' ')[0]}!
+                      </h1>
+                      <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                        {activeTerm} &middot; {student.section}
+                      </p>
+                    </div>
+                    <select value={activeTerm} onChange={e => setActiveTerm(e.target.value)} className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white">
+                      {TERMS.map(t => <option key={t} value={t}>{t}</option>)}
+                    </select>
+                  </div>
+
+                  {studentTab === 'home' && (
+                    <>
+                      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <div className="lg:col-span-5 bg-[#0B0F17] text-white rounded-2xl p-5 flex flex-col justify-between min-h-[220px]">
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm font-bold">Active Scholarship</span>
+                            <span className="text-xs text-slate-400">Per-app upload</span>
+                          </div>
+                          {activeApp ? (
+                            <div className="space-y-2 my-4">
+                              <div className="text-xs font-mono-code text-amber-300">{activeApp.id}</div>
+                              <div className="text-lg font-extrabold">{scholarships.find(s => s.id === activeApp.scholarshipId)?.title}</div>
+                              <div className="text-xs text-slate-300">Status: {activeApp.status}</div>
+                            </div>
+                          ) : (
+                            <div className="text-xs text-slate-400 my-6">No application started yet.</div>
+                          )}
+                          <button type="button" onClick={() => setStudentTab('uploads')} className="w-fit px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold">
+                            Open Uploads
+                          </button>
+                        </div>
+
+                        <div className="lg:col-span-7 space-y-4">
+                          <div className="alab-card p-4 space-y-1">
+                            <div className="text-xs font-bold text-[#9A031E]">{student.programCode}</div>
+                            <div className="text-base font-extrabold text-slate-900">{student.program}</div>
+                            <div className="text-xs text-slate-500">{student.collegeName}</div>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="gwa-gear-card rounded-2xl p-4 text-white flex items-end justify-between min-h-[126px]">
+                              <div>
+                                <div className="text-xs font-bold uppercase tracking-wider text-rose-100">GWA</div>
+                                <div className="text-3xl font-extrabold mt-0.5">{gwa.toFixed(2)}</div>
+                                <div className="text-[11px] text-rose-100/90 mt-1">Lowest grade: {lowest.toFixed(2)}</div>
+                              </div>
+                              <GearWatermark />
+                            </div>
+
+                            <div className="alab-card p-4 flex flex-col justify-between min-h-[126px]">
+                              <div className="text-xs font-bold text-slate-500">Applications</div>
+                              <div className="text-3xl font-extrabold text-slate-900">{myApps.length}</div>
+                              <div className="text-[11px] text-slate-500">
+                                {student.activeGrant ? `Conflict: ${student.activeGrant}` : 'No active grant conflict'}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <section className="alab-card p-5 space-y-3">
+                        <h2 className="text-sm font-extrabold text-slate-900">My Applications &amp; Tracker</h2>
+                        <div className="space-y-3">
+                          {myApps.map(app => {
+                            const sch = scholarships.find(s => s.id === app.scholarshipId);
+                            const canQr = ['OSFAS Approved', 'Ready for Claiming', 'Claimed'].includes(app.status);
+                            return (
+                              <div key={app.id} className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2.5">
+                                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                                  <div>
+                                    <span className="text-xs font-mono-code font-bold text-[#9A031E]">{app.id}</span>
+                                    <span className="mx-2 text-xs text-slate-400">&bull;</span>
+                                    <span className="text-xs font-bold text-slate-700">{app.status}</span>
+                                    <div className="text-sm font-extrabold text-slate-900">{sch?.title}</div>
+                                  </div>
+                                  <div className="flex items-center gap-2">
+                                    <button type="button" onClick={() => { setSelectedAppId(app.id); setStudentTab('uploads'); }} className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold">
+                                      Files
+                                    </button>
+                                    {canQr && (
+                                      <button type="button" onClick={() => setQrApp(app)} className="px-3 py-1.5 rounded-lg bg-[#9A031E] text-white text-xs font-semibold">
+                                        QR Pass
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+                                <ApplicationTracker app={app} />
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </section>
+
+                      <section className="alab-card p-5 space-y-3">
+                        <h2 className="text-sm font-extrabold text-slate-900">Available Scholarships</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                          {filteredScholarships.map(sch => {
+                            const elig = checkEligible(sch);
+                            return (
+                              <div key={sch.id} className="p-4 rounded-xl border border-slate-200 flex flex-col justify-between gap-3">
+                                <div>
+                                  <div className="flex items-center justify-between text-[11px]">
+                                    <span className="font-mono-code font-bold text-slate-500">{sch.code}</span>
+                                    <span className={`font-bold px-2 py-0.5 rounded-full ${elig.ok ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`}>
+                                      {elig.reason}
+                                    </span>
+                                  </div>
+                                  <div className="text-sm font-extrabold text-slate-900 mt-1">{sch.title}</div>
+                                  <div className="text-xs text-slate-600 mt-0.5">&#8369;{sch.grant.toLocaleString()} &middot; Deadline {sch.deadline}</div>
+                                </div>
+                                <button
+                                  type="button"
+                                  disabled={!elig.ok}
+                                  onClick={() => startApp(sch)}
+                                  className={`w-full py-2 rounded-lg text-xs font-bold ${elig.ok ? 'bg-[#9A031E] hover:bg-[#6E0215] text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}`}
+                                >
+                                  {elig.ok ? 'Apply & Upload Files' : 'Not Eligible'}
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </section>
+                    </>
+                  )}
+
+                  {studentTab === 'uploads' && (
+                    <section className="alab-card p-5 space-y-4">
+                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                        <div>
+                          <h2 className="text-base font-extrabold text-slate-900">Per-Application Document Uploads</h2>
+                          <p className="text-xs text-slate-500">Files are attached per application ID and locked upon Dean endorsement.</p>
+                        </div>
+                        <select value={activeApp?.id || ''} onChange={e => setSelectedAppId(e.target.value)} className="px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
+                          {myApps.map(a => <option key={a.id} value={a.id}>{a.id} ({a.status})</option>)}
+                        </select>
+                      </div>
+
+                      {activeApp ? (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                          {DOC_DEFS.map(def => {
+                            const meta = activeApp.docMeta?.[def.key];
+                            const uploaded = Boolean(activeApp.docs?.[def.key]);
+                            return (
+                              <div key={def.key} className="p-4 rounded-xl border border-slate-200 space-y-2.5">
+                                <div className="flex items-center justify-between">
+                                  <div>
+                                    <div className="text-sm font-bold text-slate-900">{def.label}</div>
+                                    <div className="text-[11px] text-slate-500">{def.full}</div>
+                                  </div>
+                                  {def.needsValidation && (
+                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">Pending Source Validation</span>
+                                  )}
+                                </div>
+
+                                {uploaded && meta ? (
+                                  <div className="text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-200 flex items-center justify-between gap-2">
+                                    <div className="min-w-0">
+                                      <div className="font-semibold truncate">{meta.name}</div>
+                                      <div className="text-[10px] font-mono-code text-slate-500">SHA-256: {meta.hash}</div>
+                                      {meta.flaggedReason && <div className="text-[10px] font-bold text-rose-700 mt-0.5">Flagged: {meta.flaggedReason}</div>}
+                                    </div>
+                                    {meta.url && (
+                                      <button type="button" onClick={() => setPreviewDoc({ ...meta, label: def.label, appId: activeApp.id })} className="px-2.5 py-1 rounded bg-white border border-slate-300 text-[11px] font-semibold shrink-0">
+                                        View
+                                      </button>
+                                    )}
+                                  </div>
+                                ) : (
+                                  <div className="text-xs text-slate-400">No file uploaded for this application.</div>
+                                )}
+
+                                <label className={`inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold ${activeAppLocked ? 'bg-slate-100 text-slate-400 cursor-not-allowed' : 'bg-[#9A031E] text-white cursor-pointer'}`}>
+                                  <span>{activeAppLocked ? 'Locked' : uploaded ? 'Replace File' : 'Upload File'}</span>
+                                  <input type="file" accept=".pdf,.png,.jpg,.jpeg" disabled={activeAppLocked} onChange={e => { handleUpload(activeApp.id, def.key, e.target.files?.[0]); e.target.value = ''; }} className="hidden" />
+                                </label>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <div className="text-xs text-slate-500">Select or create an application first.</div>
+                      )}
+                    </section>
+                  )}
+                </>
+              )}
+
+              {role === 'dean' && (
+                <section className="alab-card p-5 space-y-4">
+                  <div>
+                    <h1 className="text-xl font-extrabold text-slate-900">Dean&apos;s Office — File Checking &amp; Endorsement</h1>
+                    <p className="text-xs text-slate-500">Verify each uploaded file before endorsing to OSFAS.</p>
+                  </div>
+                  <div className="space-y-4">
+                    {apps.map(app => {
+                      const st = students.find(s => s.id === app.studentId);
+                      const sch = scholarships.find(s => s.id === app.scholarshipId);
+                      const uploadedKeys = DOC_DEFS.filter(d => app.docs?.[d.key]);
+                      return (
+                        <div key={app.id} className="p-4 rounded-xl border border-slate-200 space-y-3">
+                          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                            <div>
+                              <span className="text-xs font-mono-code font-bold text-[#9A031E]">{app.id}</span>
+                              <span className="mx-2 text-xs text-slate-400">&bull;</span>
+                              <span className="text-xs font-bold">{app.status}</span>
+                              <div className="text-sm font-extrabold text-slate-900">{st?.name} &mdash; {sch?.title}</div>
+                            </div>
+                            {app.status !== "Dean's Verified" && !LOCKED_STATUSES.has(app.status) && (
+                              <button type="button" onClick={() => endorseApp(app)} className="px-3.5 py-2 rounded-lg bg-[#9A031E] text-white text-xs font-bold">
+                                Verify &amp; Endorse
+                              </button>
+                            )}
+                          </div>
+
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                            {uploadedKeys.length === 0 ? (
+                              <div className="text-xs text-slate-400">No uploaded files yet.</div>
+                            ) : uploadedKeys.map(def => {
+                              const meta = app.docMeta?.[def.key] || {};
+                              return (
+                                <div key={def.key} className="p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 text-xs">
+                                  <label className="flex items-center gap-2 min-w-0 cursor-pointer">
+                                    <input type="checkbox" checked={Boolean(meta.deanChecked)} onChange={e => toggleDeanCheck(app.id, def.key, e.target.checked)} />
+                                    <span className="font-semibold truncate">{def.label}: {meta.name || 'file'}</span>
+                                  </label>
+                                  <div className="flex items-center gap-1.5 shrink-0">
+                                    {meta.url && <button type="button" onClick={() => setPreviewDoc({ ...meta, label: def.label, appId: app.id })} className="px-2 py-0.5 rounded bg-white border border-slate-300 text-[11px]">View</button>}
+                                    <button type="button" onClick={() => flagDoc(app.id, def.key)} className="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[11px] font-semibold">Flag</button>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
+
+              {role === 'osfas' && (
+                <section className="alab-card p-5 space-y-5">
+                  <div>
+                    <h1 className="text-xl font-extrabold text-slate-900">OSFAS Evaluator</h1>
+                    <p className="text-xs text-slate-500">Post available scholarships, review applications, and monitor scholars.</p>
+                  </div>
+
+                  <form onSubmit={publishScholarship} className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-3">
+                    <div className="text-sm font-extrabold text-slate-900">Post Available Scholarship</div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+                      <input type="text" value={newSch.code} onChange={e => setNewSch({ ...newSch, code: e.target.value })} placeholder="Code (e.g. BULSU-MERIT)" className="px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+                      <input type="text" value={newSch.title} onChange={e => setNewSch({ ...newSch, title: e.target.value })} placeholder="Scholarship Title *" className="px-3 py-2 rounded-lg border border-slate-300 bg-white sm:col-span-2" />
+                      <input type="number" value={newSch.grant} onChange={e => setNewSch({ ...newSch, grant: e.target.value })} placeholder="Grant (₱)" className="px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+                      <input type="number" step="0.05" value={newSch.minGwa} onChange={e => setNewSch({ ...newSch, minGwa: e.target.value })} placeholder="Max GWA (e.g. 1.75)" className="px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+                      <input type="number" step="0.05" value={newSch.maxGrade} onChange={e => setNewSch({ ...newSch, maxGrade: e.target.value })} placeholder="Lowest Grade Cap" className="px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+                      <input type="text" value={newSch.deadline} onChange={e => setNewSch({ ...newSch, deadline: e.target.value })} placeholder="Deadline" className="px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+                      <button type="submit" className="px-4 py-2 rounded-lg bg-[#9A031E] hover:bg-[#6E0215] text-white font-bold">
+                        Publish Scholarship
+                      </button>
+                    </div>
+                  </form>
+
+                  <div className="space-y-3">
+                    <div className="text-sm font-extrabold text-slate-900">Evaluation Queue</div>
+                    {apps.map(app => {
+                      const st = students.find(s => s.id === app.studentId);
+                      const sch = scholarships.find(s => s.id === app.scholarshipId);
+                      return (
+                        <div key={app.id} className="p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                          <div>
+                            <div className="text-xs font-mono-code font-bold text-[#9A031E]">{app.id} &bull; {app.status}</div>
+                            <div className="text-sm font-extrabold text-slate-900">{st?.name} &mdash; {sch?.title}</div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            {app.status === "Dean's Verified" && (
+                              <button type="button" onClick={() => approveApp(app.id)} className="px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold">Approve Grant</button>
+                            )}
+                            {app.status === 'OSFAS Approved' && (
+                              <button type="button" onClick={() => activateQr(app.id)} className="px-3.5 py-2 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold">Activate QR</button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="space-y-2.5">
+                    <div className="text-sm font-extrabold text-slate-900">Scholars Table</div>
+                    <div className="overflow-x-auto rounded-xl border border-slate-200">
+                      <table className="w-full text-left border-collapse text-xs">
+                        <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                          <tr>
+                            <th className="py-2.5 px-3">App ID</th>
+                            <th className="py-2.5 px-3">Student</th>
+                            <th className="py-2.5 px-3">College</th>
+                            <th className="py-2.5 px-3">Scholarship</th>
+                            <th className="py-2.5 px-3">Grant</th>
+                            <th className="py-2.5 px-3">Status</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {apps.map(app => {
+                            const st = students.find(s => s.id === app.studentId);
+                            const sch = scholarships.find(s => s.id === app.scholarshipId);
+                            return (
+                              <tr key={app.id} className="border-b border-slate-100">
+                                <td className="py-2.5 px-3 font-mono-code font-bold text-[#9A031E]">{app.id}</td>
+                                <td className="py-2.5 px-3 font-semibold text-slate-900">{st?.name}</td>
+                                <td className="py-2.5 px-3 text-slate-600">{st?.college}</td>
+                                <td className="py-2.5 px-3 text-slate-800">{sch?.title}</td>
+                                <td className="py-2.5 px-3 font-semibold">&#8369;{(sch?.grant || 0).toLocaleString()}</td>
+                                <td className="py-2.5 px-3 font-bold text-slate-700">{app.status}</td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </section>
+              )}
+
+              {role === 'accounting' && (
+                <section className="alab-card p-5 space-y-4">
+                  <h1 className="text-xl font-extrabold text-slate-900">Accounting &amp; QR Verification Desk</h1>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input type="text" value={qrInput} onChange={e => setQrInput(e.target.value)} placeholder="Enter QR code (e.g. BSU-QR-APP-2026-001)" className="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono-code" />
+                    <button type="button" onClick={() => verifyQr(qrInput)} className="px-4 py-2 rounded-lg bg-[#9A031E] text-white text-xs font-bold">Verify &amp; Claim</button>
+                  </div>
+                  {scanMsg && (
+                    <div className={`p-3 rounded-xl text-xs font-semibold ${scanMsg.ok ? 'bg-emerald-50 text-emerald-900' : 'bg-rose-50 text-rose-900'}`}>{scanMsg.text}</div>
+                  )}
+                </section>
+              )}
+            </main>
+          </div>
+
+          {toast && (
+            <div className={`no-print fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl text-xs font-semibold shadow-xl flex items-center justify-between gap-3 ${toast.type === 'success' ? 'bg-emerald-600 text-white' : toast.type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white'}`}>
+              <span>{toast.msg}</span>
+              <button type="button" onClick={() => setToast(null)} className="font-bold">✕</button>
+            </div>
+          )}
+
+          {qrApp && (
+            <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 text-center">
+                <div className="text-sm font-extrabold text-slate-900">{qrApp.id} &bull; QR Claim Pass</div>
+                <QrMatrix value={qrApp.qr} />
+                <div className="text-xs font-mono-code text-slate-600">{qrApp.qr}</div>
+                <div className="flex justify-center gap-2">
+                  <button type="button" onClick={() => window.print()} className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Print</button>
+                  <button type="button" onClick={() => setQrApp(null)} className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 text-xs font-semibold">Close</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {previewDoc && (
+            <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl max-w-lg w-full p-5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="text-sm font-extrabold">{previewDoc.appId} &mdash; {previewDoc.label}</div>
+                  <button type="button" onClick={() => setPreviewDoc(null)} className="text-xs font-bold">✕</button>
+                </div>
+                {previewDoc.type?.includes('pdf') ? (
+                  <iframe src={previewDoc.url} title="PDF Preview" className="w-full h-80 rounded-lg border border-slate-200" />
+                ) : (
+                  <img src={previewDoc.url} alt="Document Preview" className="w-full max-h-80 object-contain rounded-lg border border-slate-200" />
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      <ErrorBoundary><App /></ErrorBoundary>
+    );
+  </script>
+</body>
+</html>
