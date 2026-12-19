@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ALAB School Scholarship Portal — Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" type="image/webp" href="./bulsu-logo.webp" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family:
+          "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+      }
+      .alab-left-bg {
+        background:
+          radial-gradient(
+            circle at 72% 28%,
+            rgba(245, 158, 11, 0.28),
+            transparent 42%
+          ),
+          radial-gradient(
+            circle at 20% 85%,
+            rgba(69, 4, 12, 0.72),
+            transparent 55%
+          ),
+          linear-gradient(135deg, #c93b14 0%, #9f1b0d 45%, #690709 100%);
+      }
+    </style>
+  </head>
+  <body
+    class="min-h-screen flex flex-col lg:flex-row alab-left-bg lg:bg-[#f8fafc] text-slate-900"
+  >
+    <!-- Left Brand Panel -->
+    <section
+      class="alab-left-bg lg:bg-none text-white lg:w-[47%] px-5 pt-7 pb-14 sm:px-10 sm:pt-10 sm:pb-16 lg:p-14 flex flex-col justify-between relative overflow-hidden"
+    >
+      <div
+        class="flex-1 flex flex-col justify-center items-center lg:items-start text-center lg:text-left relative z-10 w-full max-w-lg mx-auto"
+      >
+        <div class="space-y-5 lg:space-y-8 w-full">
+          <div class="flex items-center justify-center lg:justify-start gap-3">
+            <img
+              src="./bulsu-logo.webp"
+              alt="BulSU Logo"
+              onerror="
+                this.style.display = 'none';
+                this.nextElementSibling.style.display = 'flex';
+              "
+              class="w-10 h-10 lg:w-12 lg:h-12 rounded-xl object-cover bg-white p-0.5 shadow-md shrink-0"
+            />
+            <div
+              class="hidden w-10 h-10 lg:w-12 lg:h-12 rounded-xl bg-white/15 border border-white/25 items-center justify-center font-extrabold text-sm shrink-0"
+            >
+              BSU
+            </div>
+            <div>
+              <div
+                class="text-xs sm:text-sm font-extrabold tracking-[0.14em] uppercase text-white/95"
+              >
+                University Portal
+              </div>
+              <div
+                class="h-1 w-16 bg-amber-400 rounded-full mt-1 mx-auto lg:mx-0"
+              ></div>
+            </div>
+          </div>
+
+          <div class="space-y-1 pt-1 lg:pt-2">
+            <h1
+              class="text-3xl sm:text-5xl lg:text-[54px] font-black tracking-tight leading-[1.06] lg:leading-[1.04]"
+            >
+              ALAB School
+              <span class="block lg:inline"
+                ><span class="text-amber-400">Scholarship</span></span
+              >
+              <span class="block text-white">Portal</span>
+            </h1>
+            <p
+              class="text-xs sm:text-base text-rose-100/90 pt-2.5 lg:pt-4 max-w-sm lg:max-w-md mx-auto lg:mx-0 leading-relaxed"
+            >
+              Apply for scholarships, upload required documents, track
+              approvals, and claim grants in one secure portal.
+            </p>
+          </div>
+
+          <div
+            class="hidden lg:flex flex-wrap items-center justify-start gap-3 pt-1"
+          >
+            <div
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-black/20 border border-white/20 text-xs font-semibold text-white"
+            >
+              <svg
+                class="w-4 h-4 text-amber-300"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="white"
+                stroke-width="2"
+              >
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+              <span>Secure access</span>
+            </div>
+            <div
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-black/20 border border-white/20 text-xs font-semibold text-white"
+            >
+              <svg
+                class="w-4 h-4 text-amber-300"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="white"
+                stroke-width="2"
+              >
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                <path d="M6 12v5c3 3 9 3 12 0v-5" />
+              </svg>
+              <span>Scholarship tracking</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer
+        class="hidden lg:block relative z-10 pt-10 text-xs text-rose-100/80 text-left"
+      >
+        &copy; 2026 Bulacan State University &middot; ICTO
+      </footer>
+    </section>
+
+    <!-- Right Login Panel -->
+    <main
+      class="flex-1 flex flex-col items-center justify-between px-4 pb-8 pt-0 sm:px-8 sm:pb-10 lg:p-12 bg-transparent lg:bg-[#f8fafc] -mt-9 lg:mt-0 relative z-20"
+    >
+      <div class="w-full max-w-lg my-auto">
+        <div
+          class="bg-white rounded-3xl border border-slate-200/90 shadow-[0_18px_45px_rgba(15,23,42,0.16)] lg:shadow-[0_18px_45px_rgba(15,23,42,0.07)] p-5 sm:p-7 space-y-5 lg:space-y-6"
+        >
+          <div
+            class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold tracking-wider uppercase"
+          >
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            System Online
+          </div>
+
+          <div class="space-y-1">
+            <h2
+              class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900"
+            >
+              Welcome Back
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Please enter your account credentials to access your scholarship
+              dashboard.
+            </p>
+          </div>
+
+          <form id="loginForm" class="space-y-4" novalidate>
+            <div class="space-y-1.5">
+              <label
+                for="username"
+                class="block text-xs font-bold text-slate-700"
+              >
+                Username
+              </label>
+              <div class="relative">
+                <span
+                  class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                >
+                  <svg
+                    class="w-4 h-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path d="M20 21a8 8 0 0 0-16 0" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                </span>
+                <input
+                  id="username"
+                  name="username"
+                  type="text"
+                  value="2024104425"
+                  required
+                  class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm font-medium text-slate-900 focus:outline-none focus:bg-white focus:border-[#9a031e] focus:ring-2 focus:ring-rose-100"
+                  placeholder="Enter student number"
+                />
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label
+                  for="password"
+                  class="block text-xs font-bold text-slate-700"
+                >
+                  Password
+                </label>
+                <button
+                  type="button"
+                  id="forgotBtn"
+                  class="text-xs font-semibold text-[#9a031e] hover:underline"
+                >
+                  Forgot Password?
+                </button>
+              </div>
+              <div class="relative">
+                <span
+                  class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                >
+                  <svg
+                    class="w-4 h-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <rect x="3" y="11" width="18" height="11" rx="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                  </svg>
+                </span>
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  value="•••••••••••"
+                  required
+                  class="w-full pl-10 pr-11 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm font-medium text-slate-900 focus:outline-none focus:bg-white focus:border-[#9a031e] focus:ring-2 focus:ring-rose-100"
+                  placeholder="Enter password"
+                />
+                <button
+                  type="button"
+                  id="togglePassword"
+                  aria-label="Toggle password visibility"
+                  class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1"
+                >
+                  <svg
+                    class="w-4 h-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"
+                    />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <label
+              class="inline-flex items-center gap-2.5 text-xs font-medium text-slate-600 cursor-pointer pt-0.5"
+            >
+              <input
+                id="rememberDevice"
+                type="checkbox"
+                class="w-4 h-4 rounded border-slate-300 text-[#9a031e] focus:ring-[#9a031e]"
+              />
+              <span>Remember this device</span>
+            </label>
+
+            <div
+              id="formNotice"
+              class="hidden text-xs font-semibold px-3.5 py-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200"
+            ></div>
+
+            <button
+              type="submit"
+              class="w-full py-3 px-4 rounded-xl bg-[#9a031e] hover:bg-[#6e0215] active:scale-[0.99] text-white text-sm font-bold shadow-sm transition flex items-center justify-center gap-2"
+            >
+              <span>Log in to dashboard</span>
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </form>
+        </div>
+
+        <div class="text-center mt-6 space-y-1">
+          <div class="text-xs text-rose-100/90 lg:text-slate-500">
+            Need help accessing your account?
+          </div>
+          <button
+            type="button"
+            id="ictoHelp"
+            class="text-xs font-bold text-white lg:text-[#9a031e] hover:underline"
+          >
+            Inquire to ICTO
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-7 lg:pt-8 flex flex-col items-center gap-2">
+        <div
+          class="text-[10px] font-bold tracking-[0.14em] uppercase text-rose-100/80 lg:text-slate-400"
+        >
+          Designed &amp; Powered By
+        </div>
+        <div
+          class="inline-flex items-center gap-3 px-4 py-2 rounded-xl bg-white border border-slate-200 shadow-sm"
+        >
+          <img
+            src="./bulsu-logo.webp"
+            alt="BulSU ICTO"
+            onerror="this.style.display = 'none'"
+            class="w-7 h-7 rounded-md object-cover"
+          />
+          <div class="text-left leading-tight">
+            <div class="text-xs font-extrabold text-slate-900">BULSU ICTO</div>
+            <div class="text-[10px] text-slate-500">
+              Information and Communications
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      const loginForm = document.getElementById("loginForm");
+      const usernameInput = document.getElementById("username");
+      const passwordInput = document.getElementById("password");
+      const rememberInput = document.getElementById("rememberDevice");
+      const togglePasswordBtn = document.getElementById("togglePassword");
+      const formNotice = document.getElementById("formNotice");
+
+      const savedUser = localStorage.getItem("alab_remembered_user");
+      if (savedUser) {
+        usernameInput.value = savedUser;
+        rememberInput.checked = true;
+      }
+
+      togglePasswordBtn.addEventListener("click", () => {
+        passwordInput.type =
+          passwordInput.type === "password" ? "text" : "password";
+      });
+
+      document.getElementById("forgotBtn").addEventListener("click", () => {
+        formNotice.textContent =
+          "Contact BulSU ICTO or OSFAS to reset your scholarship portal password.";
+        formNotice.className =
+          "text-xs font-semibold px-3.5 py-2.5 rounded-xl bg-amber-50 text-amber-900 border border-amber-200";
+      });
+
+      document.getElementById("ictoHelp").addEventListener("click", () => {
+        formNotice.textContent =
+          "ICTO Support Desk: Use your BulSU student number (e.g., 2024104425) to proceed.";
+        formNotice.className =
+          "text-xs font-semibold px-3.5 py-2.5 rounded-xl bg-slate-100 text-slate-800 border border-slate-200";
+      });
+
+      loginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const user = usernameInput.value.trim();
+        const pass = passwordInput.value.trim();
+
+        if (!user || !pass) {
+          formNotice.textContent = "Pakilagay ang Username at Password.";
+          formNotice.className =
+            "text-xs font-semibold px-3.5 py-2.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200";
+          return;
+        }
+
+        if (rememberInput.checked) {
+          localStorage.setItem("alab_remembered_user", user);
+        } else {
+          localStorage.removeItem("alab_remembered_user");
+        }
+
+        sessionStorage.setItem("alab_logged_in_user", user);
+        window.location.href = "./index.html";
+      });
+    </script>
+  </body>
+</html>
